@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tenis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="row d-flex">
+            <h1 class="my-4">
+                Tennis
+            </h1>
+            <div class="col-4 col-md-4 d-flex gap-2">
+                <label for="jugador1">Jugador1</label>
+                <input id="jugador1" placeholder="nombre...">
+                <label for="jugador1">Jugador2</label>
+                <input id="jugador2" placeholder="nombre...">
+            </div>
+        </div>
+        <div class="row my-3">
+            <div class=" col-2 col-md-4">
+                <button class="btn btn-success" onclick="empezar()">Empezar</button>
+            </div>
+        </div>
+
+        <div class="row my-4">
+            <h2>Resultado</h2>
+            <div class="container border p-2">
+                <div class="col-5 col-md-5">
+                    <p id="resultado">...</p>
+                </div>
+            </div>
+            <div class="row my-4">
+                <h2>Botones</h2>
+                <div class="container border p-2">
+                    <div class="col-5 col-md-5">
+                        <button class="btn btn-primary" id="Anotajug1" onclick="punto(0)" disabled> + Jugador 1
+                        </button>
+                        <button class="btn btn-danger" id="Anotajug2" onclick="punto(1)" disabled> + Jugador 2 </button>
+
+
+                    </div>
+                </div>
+                <div class="container">
+                    <div class="row my-4 justify-content-center">
+                        <h2>Marcador</h2>
+
+                        <div class="col-12 col-md-8">
+                            <table class="table text-center align-middle fs-4 mb-0">
+                                <thead>
+                                    <tr class="fs-6 text-secondary">
+                                        <th class="text-start">Jugador</th>
+                                        <th>Sets</th>
+                                        <th>Juegos</th>
+                                        <th>Puntos</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td id="nombre1" class="text-start">Jugador 1</td>
+                                        <td id="sets1">0</td>
+                                        <td id="juegos1">0</td>
+                                        <td id="puntos1" class="fw-bold text-warning">0</td>
+                                    </tr>
+                                    <tr>
+                                        <td id="nombre2" class="text-start">Jugador 2</td>
+                                        <td id="sets2">0</td>
+                                        <td id="juegos2">0</td>
+                                        <td id="puntos2" class="fw-bold text-warning">0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div id="ganador" class="alert alert-success fs-4 text-center mt-3 mb-0 d-none"></div>
+
+                    <script>
+                        const SETS_PARA_GANAR = 3; // mejor de 5 sets
+                        let partido = null;
+
+                        function crearPartido() {
+                            return {
+                                nombres: ["Jugador 1", "Jugador 2"],
+                                puntos: [0, 0],
+                                juegos: [0, 0],
+                                sets: [0, 0],
+                                historial: [],
+                                tieBreak: false,
+                                terminado: false
+                            };
+                        }
+
+                        function empezar() {
+                            partido = crearPartido();
+                            partido.nombres[0] = document.getElementById("jugador1").value || "Jugador 1";
+                            partido.nombres[1] = document.getElementById("jugador2").value || "Jugador 2";
+                            mostrar();
+                        }
+
+                        //puntos
+                        function punto(i) {
+                            if (!partido || partido.terminado) return;
+
+                            const rival = 1 - i;
+                            partido.puntos[i]++;
+
+                            const limite = partido.tieBreak ? 7 : 4;
+                            if (partido.puntos[i] >= limite && partido.puntos[i] - partido.puntos[rival] >= 2) {
+                                ganarJuego(i);
+                            }
+                            mostrar();
+                        }
+
+                        //juego
+                        function ganarJuego(i) {
+                            const rival = 1 - i;
+                            partido.puntos = [0, 0];
+                            partido.juegos[i]++;
+
+                            const juegosGanador = partido.juegos[i];
+                            if ((juegosGanador >= 6 && juegosGanador - partido.juegos[rival] >= 2) || juegosGanador === 7) {
+                                ganarSet(i);
+                            } else if (partido.juegos[0] === 6 && partido.juegos[1] === 6) {
+                                partido.tieBreak = true;
+                            }
+                        }
+
+                        //set
+                        function ganarSet(i) {
+                            partido.historial.push(partido.juegos[0] + "-" + partido.juegos[1]);
+                            partido.sets[i]++;
+                            partido.juegos = [0, 0];
+                            partido.tieBreak = false;
+
+                            if (partido.sets[i] === SETS_PARA_GANAR) {
+                                partido.terminado = true;
+                            }
+                        }
+
+                        //ganador
+                        function textoPuntos(i) {
+                            const p = partido.puntos;
+                            if (partido.tieBreak) return p[i];
+
+                            if (p[0] >= 3 && p[1] >= 3) {
+                                if (p[0] === p[1]) return "40";
+                                return p[i] > p[1 - i] ? "Ad" : "40";
+                            }
+                            return ["0", "15", "30", "40"][p[i]];
+                        }
+
+
+                        function mostrar() {
+                            for (let i = 0; i < 2; i++) {
+                                const n = i + 1;
+                                document.getElementById("nombre" + n).textContent = partido.nombres[i];
+                                document.getElementById("sets" + n).textContent = partido.sets[i];
+                                document.getElementById("juegos" + n).textContent = partido.juegos[i];
+                                document.getElementById("puntos" + n).textContent = textoPuntos(i);
+                            }
+
+                            let mensaje = "";
+                            if (partido.historial.length > 0) {
+                                mensaje = "Sets: " + partido.historial.join(" / ");
+                            }
+                            if (partido.tieBreak) {
+                                mensaje += " (Tie-break)";
+                            }
+                            document.getElementById("resultado").textContent = mensaje || "...";
+
+                            const aviso = document.getElementById("ganador");
+                            if (partido.terminado) {
+                                const g = partido.sets[0] > partido.sets[1] ? 0 : 1;
+                                aviso.textContent = "🏆 Ganó " + partido.nombres[g] + " por " + partido.sets[g] + " sets a " + partido.sets[1 - g];
+                                aviso.classList.remove("d-none");
+                            } else {
+                                aviso.classList.add("d-none");
+                            }
+
+                            document.getElementById("Anotajug1").disabled = partido.terminado;
+                            document.getElementById("Anotajug2").disabled = partido.terminado;
+                        }
+
+
+                    </script>
+</body>
+
+</html>
